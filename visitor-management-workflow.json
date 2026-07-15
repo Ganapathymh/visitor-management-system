@@ -1,0 +1,2977 @@
+{
+  "name": "Visitor Management System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "visitor-checkin",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "authentication": "headerAuth"
+      },
+      "id": "webhook-checkin",
+      "name": "Check-in Webhook",
+      "position": [
+        208,
+        208
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "GENERATED_ON_IMPORT",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "options": {}
+      },
+      "id": "read-badge",
+      "name": "Read Sheet for Badge Count",
+      "position": [
+        400,
+        208
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Visitor mode badge pool by yard:\n//   North Yard = 1-10  (10 badges)\n//   CGG   Yard = 11-15 (5 badges)\n//   South Yard = 16-20 (5 badges)\nconst body = $('Check-in Webhook').first().json.body;\nconst yard = (body.yard || '').trim();\n\nconst YARD_CONFIG = {\n  'North Yard': { start: 1,  end: 10 },\n  'CGG Yard':   { start: 11, end: 15 },\n  'South Yard': { start: 16, end: 20 }\n};\n\nconst cfg = YARD_CONFIG[yard];\nif (!cfg) {\n  throw new Error('Invalid yard. Must be \"North Yard\", \"CGG Yard\", or \"South Yard\".');\n}\n\nconst todayStr = new Date().toLocaleString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: '2-digit', year: 'numeric'\n});\n\n// Count today's check-ins for THIS yard only\nconst todayYardCount = items\n  .map(i => i.json)\n  .filter(v => {\n    if (!v.checkInTime) return false;\n    const datePart = String(v.checkInTime).split(',')[0].trim();\n    if (datePart !== todayStr) return false;\n    return (v.yard || '').trim() === yard;\n  }).length;\n\nconst nextBadge = cfg.start + todayYardCount;\nconst capacity  = cfg.end - cfg.start + 1;\n\nif (nextBadge > cfg.end) {\n  throw new Error(`All ${capacity} ${yard} badges are issued for today. Please collect a returned badge before checking in another visitor.`);\n}\n\nreturn [{\n  json: {\n    body: {\n      ...body,\n      badgeNumber: String(nextBadge)\n    }\n  }\n}];"
+      },
+      "id": "calc-badge",
+      "name": "Calculate Badge Number",
+      "position": [
+        608,
+        208
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "badgeNumber",
+              "type": "string",
+              "value": "={{ $json.body.badgeNumber }}"
+            },
+            {
+              "id": "1",
+              "name": "visitorId",
+              "type": "string",
+              "value": "={{ $json.body.visitorId }}"
+            },
+            {
+              "id": "2",
+              "name": "fullName",
+              "type": "string",
+              "value": "={{ $json.body.fullName }}"
+            },
+            {
+              "id": "3",
+              "name": "company",
+              "type": "string",
+              "value": "={{ $json.body.company }}"
+            },
+            {
+              "id": "4",
+              "name": "mobile",
+              "type": "string",
+              "value": "={{ $json.body.mobile }}"
+            },
+            {
+              "id": "5",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "id": "16",
+              "name": "eidPassport",
+              "type": "string",
+              "value": "={{ $json.body.eidPassport || '' }}"
+            },
+            {
+              "id": "13",
+              "name": "hostEmail",
+              "type": "string",
+              "value": "={{ $json.body.hostEmail }}"
+            },
+            {
+              "id": "6",
+              "name": "hostName",
+              "type": "string",
+              "value": "={{ $json.body.hostName }}"
+            },
+            {
+              "id": "7",
+              "name": "department",
+              "type": "string",
+              "value": "={{ $json.body.department }}"
+            },
+            {
+              "id": "8",
+              "name": "purpose",
+              "type": "string",
+              "value": "={{ $json.body.purpose }}"
+            },
+            {
+              "id": "14",
+              "name": "yard",
+              "type": "string",
+              "value": "={{ $json.body.yard }}"
+            },
+            {
+              "id": "9",
+              "name": "checkInTime",
+              "type": "string",
+              "value": "={{ new Date($json.body.checkInTime).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }}"
+            },
+            {
+              "id": "10",
+              "name": "checkInDisplay",
+              "type": "string",
+              "value": "={{ new Date($json.body.checkInTime).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}"
+            },
+            {
+              "id": "11",
+              "name": "status",
+              "type": "string",
+              "value": "checked-in"
+            },
+            {
+              "id": "12",
+              "name": "checkOutTime",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare-checkin",
+      "name": "Prepare Check-in Data",
+      "position": [
+        800,
+        208
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "badgeNumber",
+              "id": "badgeNumber",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "visitorId",
+              "id": "visitorId",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "fullName",
+              "id": "fullName",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "company",
+              "id": "company",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "mobile",
+              "id": "mobile",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "email",
+              "id": "email",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "hostName",
+              "id": "hostName",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "department",
+              "id": "department",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "purpose",
+              "id": "purpose",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkInTime",
+              "id": "checkInTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkOutTime",
+              "id": "checkOutTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "yard",
+              "id": "yard",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "badgeNumber": "={{ $json.badgeNumber }}",
+            "checkInTime": "={{ $json.checkInTime }}",
+            "checkOutTime": "={{ $json.checkOutTime }}",
+            "company": "={{ $json.company }}",
+            "department": "={{ $json.department }}",
+            "email": "={{ $json.email }}",
+            "fullName": "={{ $json.fullName }}",
+            "hostName": "={{ $json.hostName }}",
+            "mobile": "={{ $json.mobile }}",
+            "purpose": "={{ $json.purpose }}",
+            "status": "={{ $json.status }}",
+            "visitorId": "={{ $json.visitorId }}",
+            "yard": "={{ $json.yard }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "append-sheet",
+      "name": "Append to Sheet",
+      "position": [
+        1008,
+        208
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ [$('Prepare Check-in Data').item.json.hostEmail, $json.email].filter(e => e && typeof e === 'string' && e.includes('@')).join(',') }}",
+        "subject": "=Visitor Check-in: {{ $json.fullName }} (Badge #{{ $json.badgeNumber }})",
+        "bodyContent": "=<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\"><tr><td align=\"center\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"600\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\"><tr><td style=\"background:#000000;padding:0;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\"><tr><td style=\"background:#C8102E;padding:32px 28px;text-align:center;\"><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div></td></tr></table></td></tr><tr><td style=\"padding:32px;\"><div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px;\">Visitor Check-in Confirmed</div><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:linear-gradient(135deg,#FEE8EC 0%,#FFF5F7 100%);border-left:4px solid #C8102E;border-radius:8px;margin:18px 0 24px;\"><tr><td style=\"padding:18px 22px;\"><div style=\"font-size:11px;font-weight:700;color:#9B0C24;text-transform:uppercase;letter-spacing:0.12em;\">Visitor Badge</div><div style=\"font-size:42px;font-weight:800;color:#C8102E;line-height:1;margin-top:4px;letter-spacing:-0.03em;\">#{{ $json.badgeNumber }}</div></td></tr></table><p style=\"margin:0 0 18px;font-size:15px;color:#1a1a1a;line-height:1.55;\"><strong>{{ $json.fullName }}</strong> from <strong>{{ $json.company }}</strong> has checked in at reception to meet <strong>{{ $json.hostName }}</strong>.</p><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:collapse;margin-top:8px;\"><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;width:130px;\">Visitor Name</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">{{ $json.fullName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Company</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.company }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Mobile</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\"><a href=\"tel:{{ $json.mobile }}\" style=\"color:#C8102E;text-decoration:none;\">{{ $json.mobile }}</a></td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Host</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.hostName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Department</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.department }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Purpose</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.purpose }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:13px;color:#888;\">Checked in at</td><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $('Prepare Check-in Data').item.json.checkInDisplay }}</td></tr></table><div style=\"margin-top:24px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> Please ensure the visitor badge is returned to reception at check-out.</div></td></tr></table></td></tr></table></body></html>",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "id": "send-email",
+      "name": "Email Host",
+      "position": [
+        1200,
+        208
+      ],
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "webhookId": "GENERATED_ON_IMPORT",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "yOjFFuXjbAi6KW17",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"visitorId\": \"{{ $('Prepare Check-in Data').item.json.visitorId }}\", \"badgeNumber\": \"{{ $('Prepare Check-in Data').item.json.badgeNumber }}\" }",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      },
+      "id": "respond-checkin",
+      "name": "Respond Check-in OK",
+      "position": [
+        1408,
+        208
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "visitor-checkout",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "authentication": "headerAuth"
+      },
+      "id": "webhook-checkout",
+      "name": "Check-out Webhook",
+      "position": [
+        208,
+        480
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "GENERATED_ON_IMPORT",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "visitorId",
+              "type": "string",
+              "value": "={{ $json.body.visitorId }}"
+            },
+            {
+              "id": "2",
+              "name": "checkOutTime",
+              "type": "string",
+              "value": "={{ new Date($json.body.checkOutTime).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }}"
+            },
+            {
+              "id": "3",
+              "name": "status",
+              "type": "string",
+              "value": "checked-out"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare-checkout",
+      "name": "Prepare Check-out Data",
+      "position": [
+        432,
+        480
+      ],
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "visitorId"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "visitorId",
+              "id": "visitorId",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkOutTime",
+              "id": "checkOutTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "checkOutTime": "={{ $json.checkOutTime }}",
+            "status": "={{ $json.status }}",
+            "visitorId": "={{ $json.visitorId }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "update-sheet",
+      "name": "Update Sheet Row",
+      "position": [
+        640,
+        480
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true }",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      },
+      "id": "respond-checkout",
+      "name": "Respond Check-out OK",
+      "position": [
+        864,
+        480
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "path": "visitor-list",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "authentication": "headerAuth"
+      },
+      "id": "webhook-list",
+      "name": "List Visitors Webhook",
+      "position": [
+        208,
+        768
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "GENERATED_ON_IMPORT",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "options": {}
+      },
+      "id": "read-list",
+      "name": "Read Sheet for List",
+      "position": [
+        432,
+        768
+      ],
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sheet now stores UAE-formatted dates like \"28/04/2026, 12:30:00\"\n// Filter today's visitors by parsing the day/month/year from the string\n\nconst nowDubai = new Date().toLocaleString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: '2-digit', year: 'numeric'\n}); // \"28/04/2026\"\n\nconst todayStr = nowDubai; // already DD/MM/YYYY\n\nconst visitors = items\n  .map(i => i.json)\n  .filter(v => {\n    if (!v.checkInTime) return false;\n    // checkInTime in sheet looks like \"28/04/2026, 12:30:00\"\n    const datePart = String(v.checkInTime).split(',')[0].trim();\n    return datePart === todayStr;\n  })\n  .sort((a, b) => {\n    if (a.status !== b.status) return a.status === 'checked-in' ? -1 : 1;\n    // Sort newer first by comparing the time portion\n    return String(b.checkInTime).localeCompare(String(a.checkInTime));\n  });\n\nreturn [{ json: { list: visitors } }];"
+      },
+      "id": "filter-today",
+      "name": "Filter Today Visitors",
+      "position": [
+        640,
+        768
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.list) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      },
+      "id": "respond-list",
+      "name": "Respond with List",
+      "position": [
+        864,
+        768
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 19 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-7pm",
+      "name": "Daily 7PM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "options": {}
+      },
+      "id": "read-all-7pm",
+      "name": "Read All for Auto-Checkout",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        1008
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find visitors who checked in TODAY (Dubai time) and are still checked-in\nconst todayStr = new Date().toLocaleString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: '2-digit', year: 'numeric'\n});\n\nconst autoCheckoutTime = `${todayStr}, 19:00:00`;\n\nconst pending = items\n  .map(i => i.json)\n  .filter(v => {\n    if (!v.checkInTime) return false;\n    if (v.status !== 'checked-in') return false;\n    const datePart = String(v.checkInTime).split(',')[0].trim();\n    return datePart === todayStr;\n  })\n  .map(v => ({\n    visitorId: v.visitorId,\n    fullName: v.fullName,\n    company: v.company,\n    badgeNumber: v.badgeNumber,\n    hostName: v.hostName,\n    checkInTime: v.checkInTime,\n    checkOutTime: autoCheckoutTime,\n    status: 'auto-checked-out'\n  }));\n\nreturn pending.map(p => ({ json: p }));"
+      },
+      "id": "filter-pending-7pm",
+      "name": "Filter Pending Check-outs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $items().length }}",
+              "operator": {
+                "operation": "gt",
+                "type": "number"
+              },
+              "rightValue": 0
+            }
+          ],
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          }
+        },
+        "options": {}
+      },
+      "id": "if-any-7pm",
+      "name": "If Any Pending",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "visitorId"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "visitorId",
+              "id": "visitorId",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkOutTime",
+              "id": "checkOutTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "checkOutTime": "={{ $json.checkOutTime }}",
+            "status": "={{ $json.status }}",
+            "visitorId": "={{ $json.visitorId }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "bulk-update-7pm",
+      "name": "Bulk Auto-Checkout Update",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        896
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items.map(i => i.json);\n\nconst rowsHtml = rows.map(r => `\n  <tr>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">#${r.badgeNumber || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\"><strong>${r.fullName || '-'}</strong></td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.company || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.hostName || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee; color:#999;\">${(r.checkInTime || '').split(',')[1] || '-'}</td>\n  </tr>\n`).join('');\n\nconst todayDisplay = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: 'short', year: 'numeric'\n});\n\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"700\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\">\n<tr><td style=\"background:#C8102E;padding:32px 28px;text-align:center;\">\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div>\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div>\n</td></tr>\n<tr><td style=\"padding:32px;\">\n<div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:6px;\">Daily Summary &middot; ${todayDisplay}</div>\n<div style=\"font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.01em;margin-bottom:4px;\">Auto Check-out Summary</div>\n<p style=\"margin:16px 0 18px;font-size:15px;color:#444;line-height:1.5;\">The following <strong>${rows.length}</strong> visitor(s) were still on-site at 7:00 PM and have been auto-checked-out:</p>\n<table style=\"width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px;\">\n<thead><tr style=\"background: #FAFAFA;\">\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Badge</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Visitor</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Company</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Host</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">In</th>\n</tr></thead>\n<tbody>${rowsHtml}</tbody>\n</table>\n<div style=\"margin-top:18px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> These visitors are now marked as <code>auto-checked-out</code>. Please verify all badges have been returned.</div>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { html, count: rows.length, todayDisplay } }];"
+      },
+      "id": "build-summary-7pm",
+      "name": "Build Auto-Checkout Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "toRecipients": "host@yourcompany.com",
+        "subject": "=Auto Check-out Summary - {{ $json.count }} visitor(s) - {{ $json.todayDisplay }}",
+        "bodyContent": "={{ $json.html }}",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "id": "email-summary-7pm",
+      "name": "Email Auto-Checkout Summary",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        896
+      ],
+      "webhookId": "GENERATED_ON_IMPORT",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "yOjFFuXjbAi6KW17",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "message",
+              "type": "string",
+              "value": "No pending check-outs at 7 PM."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "no-action-7pm",
+      "name": "No Pending Check-outs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inspection-checkin",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "authentication": "headerAuth"
+      },
+      "id": "insp-webhook-checkin",
+      "name": "Inspection Check-in Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        1376
+      ],
+      "webhookId": "GENERATED_ON_IMPORT",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "options": {}
+      },
+      "id": "insp-read-badge",
+      "name": "Read Inspection Sheet for Badge",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        1376
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Services mode badge pool by yard:\n//   North Yard = 1-5   (5 badges)\n//   CGG   Yard = 6-15  (10 badges)\n//   South Yard = 16-20 (5 badges)\nconst body = $('Inspection Check-in Webhook').first().json.body;\nconst yard = (body.yard || '').trim();\n\nconst YARD_CONFIG = {\n  'North Yard': { start: 1,  end: 5 },\n  'CGG Yard':   { start: 6,  end: 15 },\n  'South Yard': { start: 16, end: 20 }\n};\n\nconst cfg = YARD_CONFIG[yard];\nif (!cfg) {\n  throw new Error('Invalid yard. Must be \"North Yard\", \"CGG Yard\", or \"South Yard\".');\n}\n\nconst todayStr = new Date().toLocaleString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: '2-digit', year: 'numeric'\n});\n\nconst todayYardCount = items\n  .map(i => i.json)\n  .filter(v => {\n    if (!v.checkInTime) return false;\n    const datePart = String(v.checkInTime).split(',')[0].trim();\n    if (datePart !== todayStr) return false;\n    return (v.yard || '').trim() === yard;\n  }).length;\n\nconst nextBadge = cfg.start + todayYardCount;\nconst capacity  = cfg.end - cfg.start + 1;\n\nif (nextBadge > cfg.end) {\n  throw new Error(`All ${capacity} ${yard} service badges are issued for today.`);\n}\n\nreturn [{\n  json: {\n    body: {\n      ...body,\n      badgeNumber: String(nextBadge)\n    }\n  }\n}];"
+      },
+      "id": "insp-calc-badge",
+      "name": "Calculate Inspection Badge",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "badgeNumber",
+              "type": "string",
+              "value": "={{ $json.body.badgeNumber }}"
+            },
+            {
+              "id": "1",
+              "name": "visitorId",
+              "type": "string",
+              "value": "={{ $json.body.visitorId }}"
+            },
+            {
+              "id": "2",
+              "name": "fullName",
+              "type": "string",
+              "value": "={{ $json.body.fullName }}"
+            },
+            {
+              "id": "3",
+              "name": "company",
+              "type": "string",
+              "value": "={{ $json.body.company }}"
+            },
+            {
+              "id": "4",
+              "name": "mobile",
+              "type": "string",
+              "value": "={{ $json.body.mobile }}"
+            },
+            {
+              "id": "5",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.body.email }}"
+            },
+            {
+              "id": "16",
+              "name": "eidPassport",
+              "type": "string",
+              "value": "={{ $json.body.eidPassport || '' }}"
+            },
+            {
+              "id": "6",
+              "name": "hostName",
+              "type": "string",
+              "value": "={{ $json.body.hostName }}"
+            },
+            {
+              "id": "7",
+              "name": "department",
+              "type": "string",
+              "value": "={{ $json.body.department }}"
+            },
+            {
+              "id": "8",
+              "name": "purpose",
+              "type": "string",
+              "value": "={{ $json.body.purpose }}"
+            },
+            {
+              "id": "13",
+              "name": "yard",
+              "type": "string",
+              "value": "={{ $json.body.yard }}"
+            },
+            {
+              "id": "15",
+              "name": "vehicleNumber",
+              "type": "string",
+              "value": "={{ $json.body.vehicleNumber || '' }}"
+            },
+            {
+              "id": "9",
+              "name": "checkInTime",
+              "type": "string",
+              "value": "={{ new Date($json.body.checkInTime).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }}"
+            },
+            {
+              "id": "10",
+              "name": "status",
+              "type": "string",
+              "value": "checked-in"
+            },
+            {
+              "id": "11",
+              "name": "checkOutTime",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "f68958dc-572d-4216-98de-3058fe0b52a7",
+              "name": "hostEmail",
+              "type": "string",
+              "value": "={{ $json.body.hostEmail }}"
+            },
+            {
+              "id": "a1b45375-2120-4056-9e20-751ec9afb085",
+              "name": "checkInDisplay",
+              "type": "string",
+              "value": "={{ new Date($json.body.checkInTime).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "insp-prepare-checkin",
+      "name": "Prepare Inspection Check-in Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        800,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "badgeNumber",
+              "id": "badgeNumber",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "visitorId",
+              "id": "visitorId",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "fullName",
+              "id": "fullName",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "company",
+              "id": "company",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "mobile",
+              "id": "mobile",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "email",
+              "id": "email",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "hostName",
+              "id": "hostName",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "department",
+              "id": "department",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "purpose",
+              "id": "purpose",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkInTime",
+              "id": "checkInTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkOutTime",
+              "id": "checkOutTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "yard",
+              "id": "yard",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "vehicleNumber",
+              "id": "vehicleNumber",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "badgeNumber": "={{ $json.badgeNumber }}",
+            "checkInTime": "={{ $json.checkInTime }}",
+            "checkOutTime": "={{ $json.checkOutTime }}",
+            "company": "={{ $json.company }}",
+            "department": "={{ $json.department }}",
+            "email": "={{ $json.email }}",
+            "fullName": "={{ $json.fullName }}",
+            "hostName": "={{ $json.hostName }}",
+            "mobile": "={{ $json.mobile }}",
+            "purpose": "={{ $json.purpose }}",
+            "status": "={{ $json.status }}",
+            "visitorId": "={{ $json.visitorId }}",
+            "yard": "={{ $json.yard }}",
+            "vehicleNumber": "={{ $json.vehicleNumber }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "insp-append-sheet",
+      "name": "Append to Inspection Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        1376
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true, \"visitorId\": \"{{ $('Prepare Inspection Check-in Data').item.json.visitorId }}\", \"badgeNumber\": \"{{ $('Prepare Inspection Check-in Data').item.json.badgeNumber }}\" }",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      },
+      "id": "insp-respond-checkin",
+      "name": "Respond Inspection Check-in OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1424,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inspection-checkout",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "authentication": "headerAuth"
+      },
+      "id": "insp-webhook-checkout",
+      "name": "Inspection Check-out Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        1568
+      ],
+      "webhookId": "GENERATED_ON_IMPORT",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "visitorId",
+              "type": "string",
+              "value": "={{ $json.body.visitorId }}"
+            },
+            {
+              "id": "2",
+              "name": "checkOutTime",
+              "type": "string",
+              "value": "={{ new Date($json.body.checkOutTime).toLocaleString('en-GB', { timeZone: 'Asia/Dubai', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) }}"
+            },
+            {
+              "id": "3",
+              "name": "status",
+              "type": "string",
+              "value": "checked-out"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "insp-prepare-checkout",
+      "name": "Prepare Inspection Check-out Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "visitorId"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "visitorId",
+              "id": "visitorId",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkOutTime",
+              "id": "checkOutTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "checkOutTime": "={{ $json.checkOutTime }}",
+            "status": "={{ $json.status }}",
+            "visitorId": "={{ $json.visitorId }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "insp-update-sheet",
+      "name": "Update Inspection Sheet Row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        1568
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true }",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "POST, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      },
+      "id": "insp-respond-checkout",
+      "name": "Respond Inspection Check-out OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "path": "inspection-list",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "authentication": "headerAuth"
+      },
+      "id": "insp-webhook-list",
+      "name": "Inspection List Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        1808
+      ],
+      "webhookId": "GENERATED_ON_IMPORT",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "options": {}
+      },
+      "id": "insp-read-list",
+      "name": "Read Inspection Sheet for List",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        432,
+        1808
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const todayStr = new Date().toLocaleString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: '2-digit', year: 'numeric'\n});\n\nconst visitors = items\n  .map(i => i.json)\n  .filter(v => {\n    if (!v.checkInTime) return false;\n    const datePart = String(v.checkInTime).split(',')[0].trim();\n    return datePart === todayStr;\n  })\n  .sort((a, b) => {\n    if (a.status !== b.status) return a.status === 'checked-in' ? -1 : 1;\n    return String(b.checkInTime).localeCompare(String(a.checkInTime));\n  });\n\nreturn [{ json: { list: visitors } }];"
+      },
+      "id": "insp-filter-today",
+      "name": "Filter Inspection Today",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        1808
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.list) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      },
+      "id": "insp-respond-list",
+      "name": "Respond Inspection List",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        1808
+      ]
+    },
+    {
+      "parameters": {
+        "toRecipients": "={{ [$('Prepare Inspection Check-in Data').item.json.hostEmail, $json.email].filter(e => e && typeof e === 'string' && e.includes('@')).join(',') }}",
+        "subject": "=Service Check-in: {{ $json.fullName }} (Badge #{{ $json.badgeNumber }}) \u2014 {{ $json.yard }}",
+        "bodyContent": "=<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\"><tr><td align=\"center\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"600\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\"><tr><td style=\"background:#1A6FD9;padding:32px 28px;text-align:center;\"><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div></td></tr><tr><td style=\"padding:32px;\"><div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px;\">Service Entry Confirmed</div><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:linear-gradient(135deg,#E6EFFB 0%,#F4F8FD 100%);border-left:4px solid #1A6FD9;border-radius:8px;margin:18px 0 24px;\"><tr><td style=\"padding:18px 22px;\"><div style=\"font-size:11px;font-weight:700;color:#0E5BB8;text-transform:uppercase;letter-spacing:0.12em;\">Service Badge</div><div style=\"font-size:42px;font-weight:800;color:#1A6FD9;line-height:1;margin-top:4px;letter-spacing:-0.03em;\">#{{ $json.badgeNumber }}</div></td></tr></table><p style=\"margin:0 0 18px;font-size:15px;color:#1a1a1a;line-height:1.55;\"><strong>{{ $json.fullName }}</strong> from <strong>{{ $json.company }}</strong> has checked in for <strong>{{ $json.purpose }}</strong> at <strong>{{ $json.yard }}</strong>.</p><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:collapse;margin-top:8px;\"><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;width:130px;\">Visitor Name</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">{{ $json.fullName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Company</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.company }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Mobile</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\"><a href=\"tel:{{ $json.mobile }}\" style=\"color:#1A6FD9;text-decoration:none;\">{{ $json.mobile }}</a></td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Host</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.hostName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Department</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.department }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Service Type</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.purpose }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Yard</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.yard }}</td></tr>{{ $json.vehicleNumber ? `<tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Vehicle No.</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">${$json.vehicleNumber}</td></tr>` : '' }}<tr><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:13px;color:#888;\">Checked in at</td><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $('Prepare Inspection Check-in Data').item.json.checkInDisplay }}</td></tr></table><div style=\"margin-top:24px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> Please ensure the service badge is returned to reception at check-out.</div></td></tr></table></td></tr></table></body></html>",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        1376
+      ],
+      "id": "5c90f7d4-8f30-4b9d-a3ec-5f8a932724df",
+      "name": "Email Service Host",
+      "webhookId": "GENERATED_ON_IMPORT",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "yOjFFuXjbAi6KW17",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "options": {}
+      },
+      "id": "insp-read-7pm",
+      "name": "Read Services for Auto-Checkout",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        1184
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const todayStr = new Date().toLocaleString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: '2-digit', year: 'numeric'\n});\n\nconst autoCheckoutTime = `${todayStr}, 19:00:00`;\n\nconst pending = items\n  .map(i => i.json)\n  .filter(v => {\n    if (!v.checkInTime) return false;\n    if (v.status !== 'checked-in') return false;\n    const datePart = String(v.checkInTime).split(',')[0].trim();\n    return datePart === todayStr;\n  })\n  .map(v => ({\n    visitorId: v.visitorId,\n    checkOutTime: autoCheckoutTime,\n    status: 'auto-checked-out'\n  }));\n\nreturn pending.map(p => ({ json: p }));"
+      },
+      "id": "insp-filter-7pm",
+      "name": "Filter Pending Services",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        1184
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "visitorId"
+          ],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "visitorId",
+              "id": "visitorId",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "checkOutTime",
+              "id": "checkOutTime",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "display": true,
+              "displayName": "status",
+              "id": "status",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "value": {
+            "checkOutTime": "={{ $json.checkOutTime }}",
+            "status": "={{ $json.status }}",
+            "visitorId": "={{ $json.visitorId }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "insp-bulk-update-7pm",
+      "name": "Bulk Auto-Checkout Services",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        1184
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items.map(i => i.json);\n\nconst rowsHtml = rows.map(r => `\n  <tr>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">#${r.badgeNumber || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\"><strong>${r.fullName || '-'}</strong></td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.company || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.hostName || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.purpose || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.yard || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee; color:#999;\">${(r.checkInTime || '').split(',')[1] || '-'}</td>\n  </tr>\n`).join('');\n\nconst todayDisplay = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: 'short', year: 'numeric'\n});\n\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"760\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\">\n<tr><td style=\"background:#1A6FD9;padding:32px 28px;text-align:center;\">\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div>\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div>\n</td></tr>\n<tr><td style=\"padding:32px;\">\n<div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:6px;\">Daily Summary &middot; ${todayDisplay}</div>\n<div style=\"font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.01em;margin-bottom:4px;\">Services Auto Check-out Summary</div>\n<p style=\"margin:16px 0 18px;font-size:15px;color:#444;line-height:1.5;\">The following <strong>${rows.length}</strong> service entry(s) were still on-site at 7:00 PM and have been auto-checked-out:</p>\n<table style=\"width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px;\">\n<thead><tr style=\"background: #FAFAFA;\">\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Badge</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Visitor</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Company</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Host</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Service</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Yard</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">In</th>\n</tr></thead>\n<tbody>${rowsHtml}</tbody>\n</table>\n<div style=\"margin-top:18px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> These service entries are now marked as <code>auto-checked-out</code>. Please verify all badges have been returned.</div>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { html, count: rows.length, todayDisplay } }];"
+      },
+      "id": "insp-build-summary-7pm",
+      "name": "Build Services Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        1248
+      ]
+    },
+    {
+      "parameters": {
+        "toRecipients": "host@yourcompany.com",
+        "subject": "=Services Auto Check-out Summary - {{ $json.count }} entry(s) - {{ $json.todayDisplay }}",
+        "bodyContent": "={{ $json.html }}",
+        "additionalFields": {
+          "bodyContentType": "html"
+        }
+      },
+      "id": "insp-email-summary-7pm",
+      "name": "Email Services Summary",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        1248
+      ],
+      "webhookId": "GENERATED_ON_IMPORT",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "yOjFFuXjbAi6KW17",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "id": "search-webhook",
+      "name": "Visitor Search Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        208,
+        2080
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        },
+        "path": "visitor-search",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth"
+      },
+      "webhookId": "GENERATED_ON_IMPORT",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      }
+    },
+    {
+      "id": "search-read-visitors",
+      "name": "Read Visitors for Search",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        2032
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "operation": "read",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "search-read-inspection",
+      "name": "Read Inspection for Search",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        2128
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "operation": "read",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "search-merge",
+      "name": "Merge Search Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        640,
+        2080
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 2
+      }
+    },
+    {
+      "id": "search-process",
+      "name": "Search & Deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        2080
+      ],
+      "parameters": {
+        "jsCode": "// Visitor search endpoint - returns deduplicated past visitors matching ?q=<term>\n// Searches name, mobile, company, and Emirates ID / Passport.\n// Deduplicates by mobile number. Limits to most recent 1000 entries.\n\nconst queryParam = $('Visitor Search Webhook').first().json.query || {};\nconst q = String(queryParam.q || '').trim().toLowerCase();\n\nif (q.length < 2) {\n  return [{ json: { results: [], message: 'Query too short (min 2 chars)' } }];\n}\n\nfunction parseTime(ts) {\n  if (!ts) return 0;\n  const [datePart, timePart] = String(ts).split(',').map(s => s.trim());\n  if (!datePart) return 0;\n  const dm = datePart.split('/').map(Number);\n  if (dm.length < 3) return 0;\n  const [d, m, y] = dm;\n  const tm = (timePart || '').split(':').map(Number);\n  const hh = tm[0] || 0, mm = tm[1] || 0, ss = tm[2] || 0;\n  return new Date(y, m - 1, d, hh, mm, ss).getTime();\n}\n\nconst allRows = items.map(i => i.json).filter(r => r && r.fullName && r.mobile);\n\nallRows.sort((a, b) => parseTime(b.checkInTime) - parseTime(a.checkInTime));\nconst recent = allRows.slice(0, 1000);\n\n// Deduplicate by mobile - first occurrence (newest) wins for the display fields\nconst byMobile = new Map();\nfor (const r of recent) {\n  const mobile = String(r.mobile || '').trim();\n  if (!mobile) continue;\n  if (!byMobile.has(mobile)) {\n    byMobile.set(mobile, {\n      fullName:    String(r.fullName    || '').trim(),\n      company:     String(r.company     || '').trim(),\n      mobile:      mobile,\n      email:       String(r.email       || '').trim(),\n      eidPassport: String(r.eidPassport || '').trim(),\n      lastVisit:   String(r.checkInTime || '').split(',')[0].trim(),\n      visitCount:  1,\n    });\n  } else {\n    const existing = byMobile.get(mobile);\n    existing.visitCount += 1;\n    // If newer entries have EID/Passport info, prefer that\n    if (!existing.eidPassport && r.eidPassport) {\n      existing.eidPassport = String(r.eidPassport || '').trim();\n    }\n  }\n}\n\n// Substring search \u2014 name, mobile, company, or EID/Passport\nconst matches = [];\nfor (const v of byMobile.values()) {\n  const haystack = `${v.fullName} ${v.mobile} ${v.company} ${v.eidPassport}`.toLowerCase();\n  if (haystack.includes(q)) matches.push(v);\n}\n\nmatches.sort((a, b) => b.visitCount - a.visitCount);\nreturn [{ json: { results: matches.slice(0, 20) } }];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "search-respond",
+      "name": "Respond Search",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        2080
+      ],
+      "parameters": {
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        },
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      }
+    },
+    {
+      "id": "archive-trigger",
+      "name": "Daily Archive Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        2400
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 22 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "archive-read-visitors",
+      "name": "Read Visitors for Archive",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        2300
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "operation": "read",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "archive-calc-visitors",
+      "name": "Calculate Visitor Archive",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        2300
+      ],
+      "parameters": {
+        "jsCode": "// Decide whether the Visitors sheet needs archiving.\n// Trigger: total rows > THRESHOLD (1000)\n// Action:  move oldest rows so only KEEP (900) remain\n// Rows in the sheet are in insertion order \u2014 oldest at top (row 2),\n// newest at bottom \u2014 so we slice the FIRST (count - KEEP) items.\n\nconst THRESHOLD = 1000;\nconst KEEP      = 900;\n\nconst allRows = items.map(i => i.json);\nconst total   = allRows.length;\n\nif (total <= THRESHOLD) {\n  return [{ json: { needsArchive: false, total, archiveCount: 0 } }];\n}\n\nconst archiveCount = total - KEEP;\nconst archiveRows  = allRows.slice(0, archiveCount);\n\nreturn [{\n  json: {\n    needsArchive: true,\n    total,\n    archiveCount,\n    keep: KEEP,\n    deleteStartRow: 2, // first data row (row 1 is header)\n    archiveRows\n  }\n}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "archive-if-visitors",
+      "name": "If Need Visitor Archive",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        2300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "visitor-archive-needed",
+              "leftValue": "={{ $json.needsArchive }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "archive-emit-visitor-rows",
+      "name": "Emit Visitor Archive Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        2230
+      ],
+      "parameters": {
+        "jsCode": "// Take the archiveRows array from the single input item and emit one item per row.\n// This lets the Append node batch-write them all to the archive sheet.\nconst rows = $json.archiveRows || [];\nreturn rows.map(r => ({ json: r }));",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "archive-append-visitors",
+      "name": "Append to Visitors_Archive",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1232,
+        2230
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": []
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "operation": "append",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors_Archive"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "archive-aggregate-visitors",
+      "name": "Aggregate Visitor Archive",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        2230
+      ],
+      "parameters": {
+        "jsCode": "// Collapse the multiple items from the append step back into a single item\n// so the Delete node fires exactly once with the right parameters.\nconst plan = $('Calculate Visitor Archive').first().json;\nreturn [{\n  json: {\n    rowsArchived: items.length,\n    deleteCount: plan.archiveCount,\n    deleteStartRow: plan.deleteStartRow\n  }\n}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "archive-delete-visitors",
+      "name": "Delete Old Visitor Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        2230
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "numberToDelete": "={{ $json.deleteCount }}",
+        "operation": "delete",
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Visitors"
+        },
+        "startIndex": "={{ $json.deleteStartRow }}",
+        "toDelete": "rows"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "archive-no-visitor",
+      "name": "No Visitor Archive Needed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        2370
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "status",
+              "type": "string",
+              "value": "skipped"
+            },
+            {
+              "id": "2",
+              "name": "reason",
+              "type": "string",
+              "value": "Below threshold"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "archive-read-inspection",
+      "name": "Read Inspection for Archive",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        2500
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "operation": "read",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "archive-calc-inspection",
+      "name": "Calculate Inspection Archive",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        2500
+      ],
+      "parameters": {
+        "jsCode": "// Decide whether the Inspection_Loading sheet needs archiving.\n// Trigger: total rows > THRESHOLD (1000)\n// Action:  move oldest rows so only KEEP (900) remain\n\nconst THRESHOLD = 1000;\nconst KEEP      = 900;\n\nconst allRows = items.map(i => i.json);\nconst total   = allRows.length;\n\nif (total <= THRESHOLD) {\n  return [{ json: { needsArchive: false, total, archiveCount: 0 } }];\n}\n\nconst archiveCount = total - KEEP;\nconst archiveRows  = allRows.slice(0, archiveCount);\n\nreturn [{\n  json: {\n    needsArchive: true,\n    total,\n    archiveCount,\n    keep: KEEP,\n    deleteStartRow: 2,\n    archiveRows\n  }\n}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "archive-if-inspection",
+      "name": "If Need Inspection Archive",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        2500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "inspection-archive-needed",
+              "leftValue": "={{ $json.needsArchive }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "archive-emit-inspection-rows",
+      "name": "Emit Inspection Archive Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        2430
+      ],
+      "parameters": {
+        "jsCode": "const rows = $json.archiveRows || [];\nreturn rows.map(r => ({ json: r }));",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "archive-append-inspection",
+      "name": "Append to Inspection_Loading_Archive",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1232,
+        2430
+      ],
+      "parameters": {
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "schema": []
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "operation": "append",
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading_Archive"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "archive-aggregate-inspection",
+      "name": "Aggregate Inspection Archive",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        2430
+      ],
+      "parameters": {
+        "jsCode": "const plan = $('Calculate Inspection Archive').first().json;\nreturn [{\n  json: {\n    rowsArchived: items.length,\n    deleteCount: plan.archiveCount,\n    deleteStartRow: plan.deleteStartRow\n  }\n}];",
+        "mode": "runOnceForAllItems"
+      }
+    },
+    {
+      "id": "archive-delete-inspection",
+      "name": "Delete Old Inspection Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1648,
+        2430
+      ],
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+        },
+        "numberToDelete": "={{ $json.deleteCount }}",
+        "operation": "delete",
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Inspection_Loading"
+        },
+        "startIndex": "={{ $json.deleteStartRow }}",
+        "toDelete": "rows"
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HkbPKAB23UuYG8rH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "archive-no-inspection",
+      "name": "No Inspection Archive Needed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1024,
+        2570
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "status",
+              "type": "string",
+              "value": "skipped"
+            },
+            {
+              "id": "2",
+              "name": "reason",
+              "type": "string",
+              "value": "Below threshold"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "emp-list-webhook",
+      "name": "Employee List Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        2780
+      ],
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "GET",
+        "path": "employee-list",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Xio0z8M6FLvYB2wx",
+          "name": "Visitor API Key"
+        }
+      },
+      "webhookId": "GENERATED_ON_IMPORT"
+    },
+    {
+      "id": "emp-list-code",
+      "name": "Build Employee List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        2780
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Returns the full employee directory.\n// Served via /webhook/employee-list \u2014 protected by the Visitor API Key.\n// Edit this list to add/remove employees; redeploy the workflow to apply.\nconst EMPLOYEES = [{\"name\":\"Alice Johnson\",\"designation\":\"Sales Manager\",\"department\":\"Sales\",\"email\":\"alice@yourcompany.com\"},{\"name\":\"Bob Smith\",\"designation\":\"Operations Lead\",\"department\":\"Operations\",\"email\":\"bob@yourcompany.com\"},{\"name\":\"Carol Lee\",\"designation\":\"HR Executive\",\"department\":\"HR\",\"email\":\"carol@yourcompany.com\"}];\n\nreturn [{ json: { employees: EMPLOYEES, count: EMPLOYEES.length } }];\n"
+      }
+    },
+    {
+      "id": "emp-list-respond",
+      "name": "Respond Employee List",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        2780
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "https://visitor-registration-system-iota.vercel.app"
+              },
+              {
+                "name": "Access-Control-Allow-Methods",
+                "value": "GET, OPTIONS"
+              },
+              {
+                "name": "Access-Control-Allow-Headers",
+                "value": "Content-Type, X-Api-Key"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Append to Sheet": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Email Host",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Calculate Badge Number": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare Check-in Data",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check-in Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read Sheet for Badge Count",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Check-out Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Prepare Check-out Data",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Email Host": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond Check-in OK",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Filter Today Visitors": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond with List",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "List Visitors Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Read Sheet for List",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare Check-in Data": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Append to Sheet",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Prepare Check-out Data": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Update Sheet Row",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read Sheet for Badge Count": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Calculate Badge Number",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Read Sheet for List": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Filter Today Visitors",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Update Sheet Row": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond Check-out OK",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Daily 7PM Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read All for Auto-Checkout",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Services for Auto-Checkout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read All for Auto-Checkout": {
+      "main": [
+        [
+          {
+            "node": "Filter Pending Check-outs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Pending Check-outs": {
+      "main": [
+        [
+          {
+            "node": "If Any Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Any Pending": {
+      "main": [
+        [
+          {
+            "node": "Bulk Auto-Checkout Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Pending Check-outs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bulk Auto-Checkout Update": {
+      "main": [
+        [
+          {
+            "node": "Build Auto-Checkout Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Auto-Checkout Summary": {
+      "main": [
+        [
+          {
+            "node": "Email Auto-Checkout Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspection Check-in Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Inspection Sheet for Badge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Inspection Sheet for Badge": {
+      "main": [
+        [
+          {
+            "node": "Calculate Inspection Badge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Inspection Badge": {
+      "main": [
+        [
+          {
+            "node": "Prepare Inspection Check-in Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Inspection Check-in Data": {
+      "main": [
+        [
+          {
+            "node": "Append to Inspection Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Inspection Sheet": {
+      "main": [
+        [
+          {
+            "node": "Email Service Host",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspection Check-out Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Inspection Check-out Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Inspection Check-out Data": {
+      "main": [
+        [
+          {
+            "node": "Update Inspection Sheet Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Inspection Sheet Row": {
+      "main": [
+        [
+          {
+            "node": "Respond Inspection Check-out OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspection List Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Inspection Sheet for List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Inspection Sheet for List": {
+      "main": [
+        [
+          {
+            "node": "Filter Inspection Today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Inspection Today": {
+      "main": [
+        [
+          {
+            "node": "Respond Inspection List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Service Host": {
+      "main": [
+        [
+          {
+            "node": "Respond Inspection Check-in OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Services for Auto-Checkout": {
+      "main": [
+        [
+          {
+            "node": "Filter Pending Services",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Pending Services": {
+      "main": [
+        [
+          {
+            "node": "Bulk Auto-Checkout Services",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bulk Auto-Checkout Services": {
+      "main": [
+        [
+          {
+            "node": "Build Services Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Services Summary": {
+      "main": [
+        [
+          {
+            "node": "Email Services Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Visitor Search Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read Visitors for Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Inspection for Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Visitors for Search": {
+      "main": [
+        [
+          {
+            "node": "Merge Search Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Inspection for Search": {
+      "main": [
+        [
+          {
+            "node": "Merge Search Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Search Sources": {
+      "main": [
+        [
+          {
+            "node": "Search & Deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search & Deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Respond Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Archive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Visitors for Archive",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Inspection for Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Visitors for Archive": {
+      "main": [
+        [
+          {
+            "node": "Calculate Visitor Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Visitor Archive": {
+      "main": [
+        [
+          {
+            "node": "If Need Visitor Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Need Visitor Archive": {
+      "main": [
+        [
+          {
+            "node": "Emit Visitor Archive Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "No Visitor Archive Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emit Visitor Archive Rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Visitors_Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Visitors_Archive": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Visitor Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Visitor Archive": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Visitor Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Inspection for Archive": {
+      "main": [
+        [
+          {
+            "node": "Calculate Inspection Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Inspection Archive": {
+      "main": [
+        [
+          {
+            "node": "If Need Inspection Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Need Inspection Archive": {
+      "main": [
+        [
+          {
+            "node": "Emit Inspection Archive Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "No Inspection Archive Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Emit Inspection Archive Rows": {
+      "main": [
+        [
+          {
+            "node": "Append to Inspection_Loading_Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Inspection_Loading_Archive": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Inspection Archive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Inspection Archive": {
+      "main": [
+        [
+          {
+            "node": "Delete Old Inspection Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Employee List Webhook": {
+      "main": [
+        [
+          {
+            "node": "Build Employee List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Employee List": {
+      "main": [
+        [
+          {
+            "node": "Respond Employee List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
