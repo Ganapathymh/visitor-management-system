@@ -7,7 +7,7 @@
         "path": "visitor-checkin",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "authentication": "headerAuth"
       },
@@ -23,7 +23,7 @@
       "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -33,7 +33,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -53,7 +53,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -190,7 +190,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -334,7 +334,7 @@
       "typeVersion": 4.7,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -343,7 +343,7 @@
       "parameters": {
         "toRecipients": "={{ [$('Prepare Check-in Data').item.json.hostEmail, $json.email].filter(e => e && typeof e === 'string' && e.includes('@')).join(',') }}",
         "subject": "=Visitor Check-in: {{ $json.fullName }} (Badge #{{ $json.badgeNumber }})",
-        "bodyContent": "=<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\"><tr><td align=\"center\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"600\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\"><tr><td style=\"background:#000000;padding:0;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\"><tr><td style=\"background:#C8102E;padding:32px 28px;text-align:center;\"><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div></td></tr></table></td></tr><tr><td style=\"padding:32px;\"><div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px;\">Visitor Check-in Confirmed</div><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:linear-gradient(135deg,#FEE8EC 0%,#FFF5F7 100%);border-left:4px solid #C8102E;border-radius:8px;margin:18px 0 24px;\"><tr><td style=\"padding:18px 22px;\"><div style=\"font-size:11px;font-weight:700;color:#9B0C24;text-transform:uppercase;letter-spacing:0.12em;\">Visitor Badge</div><div style=\"font-size:42px;font-weight:800;color:#C8102E;line-height:1;margin-top:4px;letter-spacing:-0.03em;\">#{{ $json.badgeNumber }}</div></td></tr></table><p style=\"margin:0 0 18px;font-size:15px;color:#1a1a1a;line-height:1.55;\"><strong>{{ $json.fullName }}</strong> from <strong>{{ $json.company }}</strong> has checked in at reception to meet <strong>{{ $json.hostName }}</strong>.</p><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:collapse;margin-top:8px;\"><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;width:130px;\">Visitor Name</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">{{ $json.fullName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Company</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.company }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Mobile</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\"><a href=\"tel:{{ $json.mobile }}\" style=\"color:#C8102E;text-decoration:none;\">{{ $json.mobile }}</a></td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Host</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.hostName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Department</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.department }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Purpose</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.purpose }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:13px;color:#888;\">Checked in at</td><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $('Prepare Check-in Data').item.json.checkInDisplay }}</td></tr></table><div style=\"margin-top:24px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> Please ensure the visitor badge is returned to reception at check-out.</div></td></tr></table></td></tr></table></body></html>",
+        "bodyContent": "=<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\"><tr><td align=\"center\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"600\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\"><tr><td style=\"background:#000000;padding:0;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\"><tr><td style=\"background:#C8102E;padding:32px 28px;text-align:center;\"><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ACME</div><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">CORP</div></td></tr></table></td></tr><tr><td style=\"padding:32px;\"><div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px;\">Visitor Check-in Confirmed</div><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:linear-gradient(135deg,#FEE8EC 0%,#FFF5F7 100%);border-left:4px solid #C8102E;border-radius:8px;margin:18px 0 24px;\"><tr><td style=\"padding:18px 22px;\"><div style=\"font-size:11px;font-weight:700;color:#9B0C24;text-transform:uppercase;letter-spacing:0.12em;\">Visitor Badge</div><div style=\"font-size:42px;font-weight:800;color:#C8102E;line-height:1;margin-top:4px;letter-spacing:-0.03em;\">#{{ $json.badgeNumber }}</div></td></tr></table><p style=\"margin:0 0 18px;font-size:15px;color:#1a1a1a;line-height:1.55;\"><strong>{{ $json.fullName }}</strong> from <strong>{{ $json.company }}</strong> has checked in at reception to meet <strong>{{ $json.hostName }}</strong>.</p><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:collapse;margin-top:8px;\"><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;width:130px;\">Visitor Name</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">{{ $json.fullName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Company</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.company }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Mobile</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\"><a href=\"tel:{{ $json.mobile }}\" style=\"color:#C8102E;text-decoration:none;\">{{ $json.mobile }}</a></td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Host</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.hostName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Department</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.department }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Purpose</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.purpose }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:13px;color:#888;\">Checked in at</td><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $('Prepare Check-in Data').item.json.checkInDisplay }}</td></tr></table><div style=\"margin-top:24px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> Please ensure the visitor badge is returned to reception at check-out.</div></td></tr></table></td></tr></table></body></html>",
         "additionalFields": {
           "bodyContentType": "html"
         }
@@ -359,7 +359,7 @@
       "webhookId": "GENERATED_ON_IMPORT",
       "credentials": {
         "microsoftOutlookOAuth2Api": {
-          "id": "yOjFFuXjbAi6KW17",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Microsoft Outlook account"
         }
       }
@@ -373,7 +373,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -402,7 +402,7 @@
         "path": "visitor-checkout",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "authentication": "headerAuth"
       },
@@ -418,7 +418,7 @@
       "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -464,7 +464,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -520,7 +520,7 @@
       "typeVersion": 4.7,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -534,7 +534,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -562,7 +562,7 @@
         "path": "visitor-list",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "authentication": "headerAuth"
       },
@@ -578,7 +578,7 @@
       "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -588,7 +588,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -607,7 +607,7 @@
       "typeVersion": 4.7,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -634,7 +634,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -682,7 +682,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -701,7 +701,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -758,7 +758,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -814,14 +814,14 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const rows = items.map(i => i.json);\n\nconst rowsHtml = rows.map(r => `\n  <tr>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">#${r.badgeNumber || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\"><strong>${r.fullName || '-'}</strong></td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.company || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.hostName || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee; color:#999;\">${(r.checkInTime || '').split(',')[1] || '-'}</td>\n  </tr>\n`).join('');\n\nconst todayDisplay = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: 'short', year: 'numeric'\n});\n\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"700\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\">\n<tr><td style=\"background:#C8102E;padding:32px 28px;text-align:center;\">\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div>\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div>\n</td></tr>\n<tr><td style=\"padding:32px;\">\n<div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:6px;\">Daily Summary &middot; ${todayDisplay}</div>\n<div style=\"font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.01em;margin-bottom:4px;\">Auto Check-out Summary</div>\n<p style=\"margin:16px 0 18px;font-size:15px;color:#444;line-height:1.5;\">The following <strong>${rows.length}</strong> visitor(s) were still on-site at 7:00 PM and have been auto-checked-out:</p>\n<table style=\"width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px;\">\n<thead><tr style=\"background: #FAFAFA;\">\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Badge</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Visitor</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Company</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Host</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">In</th>\n</tr></thead>\n<tbody>${rowsHtml}</tbody>\n</table>\n<div style=\"margin-top:18px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> These visitors are now marked as <code>auto-checked-out</code>. Please verify all badges have been returned.</div>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { html, count: rows.length, todayDisplay } }];"
+        "jsCode": "const rows = items.map(i => i.json);\n\nconst rowsHtml = rows.map(r => `\n  <tr>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">#${r.badgeNumber || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\"><strong>${r.fullName || '-'}</strong></td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.company || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.hostName || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee; color:#999;\">${(r.checkInTime || '').split(',')[1] || '-'}</td>\n  </tr>\n`).join('');\n\nconst todayDisplay = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: 'short', year: 'numeric'\n});\n\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"700\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\">\n<tr><td style=\"background:#C8102E;padding:32px 28px;text-align:center;\">\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ACME</div>\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">CORP</div>\n</td></tr>\n<tr><td style=\"padding:32px;\">\n<div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:6px;\">Daily Summary &middot; ${todayDisplay}</div>\n<div style=\"font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.01em;margin-bottom:4px;\">Auto Check-out Summary</div>\n<p style=\"margin:16px 0 18px;font-size:15px;color:#444;line-height:1.5;\">The following <strong>${rows.length}</strong> visitor(s) were still on-site at 7:00 PM and have been auto-checked-out:</p>\n<table style=\"width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px;\">\n<thead><tr style=\"background: #FAFAFA;\">\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Badge</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Visitor</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Company</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Host</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">In</th>\n</tr></thead>\n<tbody>${rowsHtml}</tbody>\n</table>\n<div style=\"margin-top:18px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> These visitors are now marked as <code>auto-checked-out</code>. Please verify all badges have been returned.</div>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { html, count: rows.length, todayDisplay } }];"
       },
       "id": "build-summary-7pm",
       "name": "Build Auto-Checkout Summary",
@@ -852,7 +852,7 @@
       "webhookId": "GENERATED_ON_IMPORT",
       "credentials": {
         "microsoftOutlookOAuth2Api": {
-          "id": "yOjFFuXjbAi6KW17",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Microsoft Outlook account"
         }
       }
@@ -886,7 +886,7 @@
         "path": "inspection-checkin",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "authentication": "headerAuth"
       },
@@ -902,7 +902,7 @@
       "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -912,7 +912,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -932,7 +932,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1075,7 +1075,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -1228,7 +1228,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1242,7 +1242,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -1271,7 +1271,7 @@
         "path": "inspection-checkout",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "authentication": "headerAuth"
       },
@@ -1287,7 +1287,7 @@
       "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -1333,7 +1333,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -1389,7 +1389,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1403,7 +1403,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -1431,7 +1431,7 @@
         "path": "inspection-list",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "authentication": "headerAuth"
       },
@@ -1447,7 +1447,7 @@
       "onError": "continueRegularOutput",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -1457,7 +1457,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -1477,7 +1477,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1504,7 +1504,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -1531,7 +1531,7 @@
       "parameters": {
         "toRecipients": "={{ [$('Prepare Inspection Check-in Data').item.json.hostEmail, $json.email].filter(e => e && typeof e === 'string' && e.includes('@')).join(',') }}",
         "subject": "=Service Check-in: {{ $json.fullName }} (Badge #{{ $json.badgeNumber }}) \u2014 {{ $json.yard }}",
-        "bodyContent": "=<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\"><tr><td align=\"center\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"600\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\"><tr><td style=\"background:#1A6FD9;padding:32px 28px;text-align:center;\"><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div></td></tr><tr><td style=\"padding:32px;\"><div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px;\">Service Entry Confirmed</div><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:linear-gradient(135deg,#E6EFFB 0%,#F4F8FD 100%);border-left:4px solid #1A6FD9;border-radius:8px;margin:18px 0 24px;\"><tr><td style=\"padding:18px 22px;\"><div style=\"font-size:11px;font-weight:700;color:#0E5BB8;text-transform:uppercase;letter-spacing:0.12em;\">Service Badge</div><div style=\"font-size:42px;font-weight:800;color:#1A6FD9;line-height:1;margin-top:4px;letter-spacing:-0.03em;\">#{{ $json.badgeNumber }}</div></td></tr></table><p style=\"margin:0 0 18px;font-size:15px;color:#1a1a1a;line-height:1.55;\"><strong>{{ $json.fullName }}</strong> from <strong>{{ $json.company }}</strong> has checked in for <strong>{{ $json.purpose }}</strong> at <strong>{{ $json.yard }}</strong>.</p><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:collapse;margin-top:8px;\"><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;width:130px;\">Visitor Name</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">{{ $json.fullName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Company</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.company }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Mobile</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\"><a href=\"tel:{{ $json.mobile }}\" style=\"color:#1A6FD9;text-decoration:none;\">{{ $json.mobile }}</a></td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Host</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.hostName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Department</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.department }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Service Type</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.purpose }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Yard</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.yard }}</td></tr>{{ $json.vehicleNumber ? `<tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Vehicle No.</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">${$json.vehicleNumber}</td></tr>` : '' }}<tr><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:13px;color:#888;\">Checked in at</td><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $('Prepare Inspection Check-in Data').item.json.checkInDisplay }}</td></tr></table><div style=\"margin-top:24px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> Please ensure the service badge is returned to reception at check-out.</div></td></tr></table></td></tr></table></body></html>",
+        "bodyContent": "=<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\"><tr><td align=\"center\"><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"600\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\"><tr><td style=\"background:#1A6FD9;padding:32px 28px;text-align:center;\"><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ACME</div><div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">CORP</div></td></tr><tr><td style=\"padding:32px;\"><div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:8px;\">Service Entry Confirmed</div><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:linear-gradient(135deg,#E6EFFB 0%,#F4F8FD 100%);border-left:4px solid #1A6FD9;border-radius:8px;margin:18px 0 24px;\"><tr><td style=\"padding:18px 22px;\"><div style=\"font-size:11px;font-weight:700;color:#0E5BB8;text-transform:uppercase;letter-spacing:0.12em;\">Service Badge</div><div style=\"font-size:42px;font-weight:800;color:#1A6FD9;line-height:1;margin-top:4px;letter-spacing:-0.03em;\">#{{ $json.badgeNumber }}</div></td></tr></table><p style=\"margin:0 0 18px;font-size:15px;color:#1a1a1a;line-height:1.55;\"><strong>{{ $json.fullName }}</strong> from <strong>{{ $json.company }}</strong> has checked in for <strong>{{ $json.purpose }}</strong> at <strong>{{ $json.yard }}</strong>.</p><table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"border-collapse:collapse;margin-top:8px;\"><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;width:130px;\">Visitor Name</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">{{ $json.fullName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Company</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.company }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Mobile</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\"><a href=\"tel:{{ $json.mobile }}\" style=\"color:#1A6FD9;text-decoration:none;\">{{ $json.mobile }}</a></td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Host</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.hostName }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Department</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.department }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Service Type</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.purpose }}</td></tr><tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Yard</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $json.yard }}</td></tr>{{ $json.vehicleNumber ? `<tr><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:13px;color:#888;\">Vehicle No.</td><td style=\"padding:12px 0;border-top:1px solid #eee;font-size:15px;color:#1a1a1a;font-weight:600;\">${$json.vehicleNumber}</td></tr>` : '' }}<tr><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:13px;color:#888;\">Checked in at</td><td style=\"padding:12px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;font-size:15px;color:#1a1a1a;\">{{ $('Prepare Inspection Check-in Data').item.json.checkInDisplay }}</td></tr></table><div style=\"margin-top:24px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> Please ensure the service badge is returned to reception at check-out.</div></td></tr></table></td></tr></table></body></html>",
         "additionalFields": {
           "bodyContentType": "html"
         }
@@ -1547,7 +1547,7 @@
       "webhookId": "GENERATED_ON_IMPORT",
       "credentials": {
         "microsoftOutlookOAuth2Api": {
-          "id": "yOjFFuXjbAi6KW17",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Microsoft Outlook account"
         }
       }
@@ -1557,7 +1557,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -1576,7 +1576,7 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1600,7 +1600,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
@@ -1656,14 +1656,14 @@
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const rows = items.map(i => i.json);\n\nconst rowsHtml = rows.map(r => `\n  <tr>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">#${r.badgeNumber || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\"><strong>${r.fullName || '-'}</strong></td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.company || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.hostName || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.purpose || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.yard || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee; color:#999;\">${(r.checkInTime || '').split(',')[1] || '-'}</td>\n  </tr>\n`).join('');\n\nconst todayDisplay = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: 'short', year: 'numeric'\n});\n\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"760\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\">\n<tr><td style=\"background:#1A6FD9;padding:32px 28px;text-align:center;\">\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ARROW</div>\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">PIPES</div>\n</td></tr>\n<tr><td style=\"padding:32px;\">\n<div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:6px;\">Daily Summary &middot; ${todayDisplay}</div>\n<div style=\"font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.01em;margin-bottom:4px;\">Services Auto Check-out Summary</div>\n<p style=\"margin:16px 0 18px;font-size:15px;color:#444;line-height:1.5;\">The following <strong>${rows.length}</strong> service entry(s) were still on-site at 7:00 PM and have been auto-checked-out:</p>\n<table style=\"width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px;\">\n<thead><tr style=\"background: #FAFAFA;\">\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Badge</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Visitor</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Company</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Host</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Service</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Yard</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">In</th>\n</tr></thead>\n<tbody>${rowsHtml}</tbody>\n</table>\n<div style=\"margin-top:18px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> These service entries are now marked as <code>auto-checked-out</code>. Please verify all badges have been returned.</div>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { html, count: rows.length, todayDisplay } }];"
+        "jsCode": "const rows = items.map(i => i.json);\n\nconst rowsHtml = rows.map(r => `\n  <tr>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">#${r.badgeNumber || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\"><strong>${r.fullName || '-'}</strong></td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.company || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.hostName || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.purpose || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee;\">${r.yard || '-'}</td>\n    <td style=\"padding: 10px 8px; border-bottom: 1px solid #eee; color:#999;\">${(r.checkInTime || '').split(',')[1] || '-'}</td>\n  </tr>\n`).join('');\n\nconst todayDisplay = new Date().toLocaleDateString('en-GB', {\n  timeZone: 'Asia/Dubai',\n  day: '2-digit', month: 'short', year: 'numeric'\n});\n\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"100%\" style=\"background:#f4f4f4;padding:24px 0;\">\n<tr><td align=\"center\">\n<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" width=\"760\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);\">\n<tr><td style=\"background:#1A6FD9;padding:32px 28px;text-align:center;\">\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;\">ACME</div>\n<div style=\"color:#ffffff;font-size:36px;font-weight:900;letter-spacing:0.04em;line-height:1;font-family:Arial Black,Arial,sans-serif;margin-top:4px;\">CORP</div>\n</td></tr>\n<tr><td style=\"padding:32px;\">\n<div style=\"font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:6px;\">Daily Summary &middot; ${todayDisplay}</div>\n<div style=\"font-size:22px;font-weight:700;color:#1a1a1a;letter-spacing:-0.01em;margin-bottom:4px;\">Services Auto Check-out Summary</div>\n<p style=\"margin:16px 0 18px;font-size:15px;color:#444;line-height:1.5;\">The following <strong>${rows.length}</strong> service entry(s) were still on-site at 7:00 PM and have been auto-checked-out:</p>\n<table style=\"width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px;\">\n<thead><tr style=\"background: #FAFAFA;\">\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Badge</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Visitor</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Company</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Host</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Service</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">Yard</th>\n<th style=\"padding: 10px 8px; text-align: left; font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.08em;\">In</th>\n</tr></thead>\n<tbody>${rowsHtml}</tbody>\n</table>\n<div style=\"margin-top:18px;padding:14px 18px;background:#fafafa;border-radius:6px;font-size:13px;color:#666;line-height:1.5;\"><strong style=\"color:#1a1a1a;\">Note:</strong> These service entries are now marked as <code>auto-checked-out</code>. Please verify all badges have been returned.</div>\n</td></tr>\n</table>\n</td></tr>\n</table>\n</body></html>`;\n\nreturn [{ json: { html, count: rows.length, todayDisplay } }];"
       },
       "id": "insp-build-summary-7pm",
       "name": "Build Services Summary",
@@ -1694,7 +1694,7 @@
       "webhookId": "GENERATED_ON_IMPORT",
       "credentials": {
         "microsoftOutlookOAuth2Api": {
-          "id": "yOjFFuXjbAi6KW17",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Microsoft Outlook account"
         }
       }
@@ -1711,7 +1711,7 @@
       "parameters": {
         "httpMethod": "GET",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         },
         "path": "visitor-search",
         "responseMode": "responseNode",
@@ -1720,7 +1720,7 @@
       "webhookId": "GENERATED_ON_IMPORT",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       }
@@ -1738,7 +1738,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "operation": "read",
         "options": {},
@@ -1750,7 +1750,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1768,7 +1768,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "operation": "read",
         "options": {},
@@ -1780,7 +1780,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1828,7 +1828,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
@@ -1878,7 +1878,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "operation": "read",
         "options": {},
@@ -1890,7 +1890,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -1975,7 +1975,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "operation": "append",
         "options": {},
@@ -1987,7 +1987,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -2019,7 +2019,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "numberToDelete": "={{ $json.deleteCount }}",
         "operation": "delete",
@@ -2033,7 +2033,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -2080,7 +2080,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "operation": "read",
         "options": {},
@@ -2092,7 +2092,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -2177,7 +2177,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "operation": "append",
         "options": {},
@@ -2189,7 +2189,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -2221,7 +2221,7 @@
         "documentId": {
           "__rl": true,
           "mode": "url",
-          "value": "https://docs.google.com/spreadsheets/d/1J-nVsdTdZw_3KK1i45Pp3l2XWUwFYIbEjgYwEmKLCfI/edit"
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "numberToDelete": "={{ $json.deleteCount }}",
         "operation": "delete",
@@ -2235,7 +2235,7 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "HkbPKAB23UuYG8rH",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -2284,12 +2284,12 @@
         "path": "employee-list",
         "responseMode": "responseNode",
         "options": {
-          "allowedOrigins": "https://visitor-registration-system-iota.vercel.app"
+          "allowedOrigins": "https://your-visitor-app.vercel.app"
         }
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "Xio0z8M6FLvYB2wx",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Visitor API Key"
         }
       },
@@ -2326,7 +2326,7 @@
             "entries": [
               {
                 "name": "Access-Control-Allow-Origin",
-                "value": "https://visitor-registration-system-iota.vercel.app"
+                "value": "https://your-visitor-app.vercel.app"
               },
               {
                 "name": "Access-Control-Allow-Methods",
